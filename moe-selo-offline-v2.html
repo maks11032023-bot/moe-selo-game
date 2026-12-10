@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#78b94b">
+<title>Моє село</title>
+<style>
+:root{--green:#4d9b42;--dark:#285b2b;--cream:#fff8df;--gold:#f4bd38}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(#bce9ff 0 34%,#9bd477 34%);color:#28452a;min-height:100vh}
+header{padding:16px 14px 12px;text-align:center;background:#68ad4b;color:white;border-bottom:5px solid #43863a}
+h1{margin:0;font-size:27px;text-shadow:0 2px #367a31}header small{opacity:.95}
+.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat{background:#fff8df;color:#654719;border:2px solid #e8c86d;border-radius:14px;padding:8px 12px;font-weight:800;min-width:85px}
+main{max-width:680px;margin:auto;padding:14px}
+.panel{background:#fff9e8;border:3px solid #e5c779;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 4px 0 #b9a15d}
+h2{font-size:19px;margin:0 0 10px;color:#5a7d34}
+.field{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.plot{min-height:105px;border:2px solid #9a6a38;border-radius:14px;background:linear-gradient(#c98a4a,#a96932);color:white;padding:8px 4px;font-size:14px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.plot .emoji{font-size:30px}.plot.ready{background:linear-gradient(#e9c85d,#c99a32);color:#573d12;border-color:#a77b21}
+button{border:0;border-radius:13px;padding:12px 10px;font-size:15px;font-weight:800;background:#5da94a;color:white;box-shadow:0 3px 0 #367d30;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #367d30}
+button.secondary{background:#d99b37;box-shadow:0 3px 0 #a66c1d;color:#fff}
+button:disabled{opacity:.45}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.note{font-size:13px;line-height:1.45;color:#6b603f;margin:8px 0 0}
+#message{min-height:24px;text-align:center;font-weight:800;color:#397c34;padding:6px}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+footer{text-align:center;padding:12px;color:#456a36;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌻 Моє село</h1><small>Твоє маленьке господарство</small>
+<div class="stats">
+<div class="stat">🪙 <span id="coins">100</span></div>
+<div class="stat">💎 <span id="rubies">5</span></div>
+<div class="stat">🌾 <span id="wheat">0</span></div>
+<div class="stat">⭐ <span id="stars">0</span></div>
+</div>
+</header>
+<main>
+<section class="panel">
+<h2>🌱 Твої поля</h2>
+<div class="field" id="field"></div>
+<div class="actions">
+<button id="plantAll">🌾 Посадити пшеницю</button>
+<button class="secondary" id="harvestAll">🧺 Зібрати врожай</button>
+</div>
+<p class="note">Посадка коштує 5 монет за поле. Пшениця дозріває за 15 секунд. Збір дає 1 пшеницю.</p>
+</section>
+<div id="message" aria-live="polite">Ласкаво просимо на ферму!</div>
+<section class="panel">
+<h2>🏪 Ринок</h2>
+<div class="actions">
+<button id="sell">Продати пшеницю (30 🪙)</button>
+<button class="secondary" id="expand">Відкрити поле (60 🪙)</button>
+</div>
+<p class="note">Продаж обмінює 1 пшеницю на 30 монет. Нове поле додається до господарства.</p>
+</section>
+<section class="panel">
+<h2>🐔 Господарство</h2>
+<div class="shop">
+<button id="chicken">🐔 Курник — скоро</button>
+<button id="barn">🏠 Комора — скоро</button>
+</div>
+<p class="note">Тварини, виробництво, будівлі та сусіди будуть додані в наступних версіях.</p>
+</section>
+<section class="panel">
+<h2>💎 Преміум-магазин</h2>
+<button id="premium" style="width:100%">⭐ Покупки за Telegram Stars — у Telegram-версії</button>
+<p class="note">Це автономна тестова версія. Реальні платежи Stars тут не проводяться.</p>
+</section>
+<footer>Автозбереження на цьому пристрої • Демоверсія</footer>
+</main>
+<script>
+(function(){
+"use strict";
+const KEY="moe-selo-save-v2";
+const defaults={coins:100,rubies:5,wheat:0,plots:[{readyAt:0},{readyAt:0},{readyAt:0}]};
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||defaults;}catch(e){state=defaults;}
+if(!state||!Array.isArray(state.plots))state=defaults;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function say(t){document.getElementById("message").textContent=t;}
+function render(){
+ document.getElementById("coins").textContent=state.coins;
+ document.getElementById("rubies").textContent=state.rubies;
+ document.getElementById("wheat").textContent=state.wheat;
+ document.getElementById("stars").textContent="0";
+ const field=document.getElementById("field");field.innerHTML="";
+ state.plots.forEach((p,i)=>{
+  const b=document.createElement("button");b.className="plot";
+  const now=Date.now();
+  if(p.readyAt>now){const left=Math.ceil((p.readyAt-now)/1000);b.innerHTML='<span class="emoji">🌱</span><span>Росте: '+left+' с</span>';b.disabled=true;}
+  else if(p.readyAt>0){b.classList.add("ready");b.innerHTML='<span class="emoji">🌾</span><span>Готово! Натисни</span>';b.addEventListener("click",()=>harvest(i));}
+  else{b.innerHTML='<span class="emoji">🟫</span><span>Порожнє поле</span>';b.addEventListener("click",()=>plant(i));}
+  field.appendChild(b);
+ });
+}
+function plant(i){
+ if(state.plots[i].readyAt>0){say("На цьому полі вже росте пшениця.");return;}
+ if(state.coins<5){say("Не вистачає монет: потрібно 5.");return;}
+ state.coins-=5;state.plots[i].readyAt=Date.now()+15000;save();render();say("Пшеницю посаджено! Зачекай 15 секунд.");
+}
+function harvest(i){
+ if(!state.plots[i]||!state.plots[i].readyAt||state.plots[i].readyAt>Date.now()){say("Ще не дозріло.");return;}
+ state.plots[i].readyAt=0;state.wheat+=1;save();render();say("Урожай зібрано: +1 пшениця!");
+}
+document.getElementById("plantAll").addEventListener("click",()=>{
+ let count=0;for(let i=0;i<state.plots.length;i++){if(state.plots[i].readyAt===0&&state.coins>=5){state.coins-=5;state.plots[i].readyAt=Date.now()+15000;count++;}}
+ save();render();say(count?"Посаджено полів: "+count+". Урожай буде через 15 секунд.":"Немає вільних полів або не вистачає монет.");
+});
+document.getElementById("harvestAll").addEventListener("click",()=>{
+ let count=0;state.plots.forEach(p=>{if(p.readyAt>0&&p.readyAt<=Date.now()){p.readyAt=0;state.wheat++;count++;}});
+ save();render();say(count?"Зібрано врожай: "+count+" пшениці.":"Ще немає дозрілого врожаю.");
+});
+document.getElementById("sell").addEventListener("click",()=>{
+ if(state.wheat<1){say("Немає пшениці для продажу.");return;}
+ const n=state.wheat;state.wheat=0;state.coins+=n*30;save();render();say("Продано "+n+" пшениці за "+(n*30)+" монет!");
+});
+document.getElementById("expand").addEventListener("click",()=>{
+ if(state.plots.length>=9){say("Усі 9 полів уже відкриті!");return;}
+ if(state.coins<60){say("Потрібно 60 монет для нового поля.");return;}
+ state.coins-=60;state.plots.push({readyAt:0});save();render();say("Нове поле відкрите!");
+});
+document.getElementById("chicken").addEventListener("click",()=>say("Курник з'явиться в наступному оновленні."));
+document.getElementById("barn").addEventListener("click",()=>say("Комора з'явиться в наступному оновленні."));
+document.getElementById("premium").addEventListener("click",()=>say("Платежі Telegram Stars будуть доступні після підключення гри до бота."));
+render();
+setInterval(render,1000);
+})();
+</script>
+</body></html>
