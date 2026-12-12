@@ -1,129 +1,206 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Моє село</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#e8f4df;font-family:Arial,sans-serif;color:#29452c}
-header{background:#5b9c50;color:white;padding:22px 16px;border-radius:0 0 25px 25px}
-h1{margin:0;font-size:27px}
-.stats{display:flex;justify-content:space-between;margin-top:15px;font-weight:bold}
-main{padding:15px}
-.panel{background:white;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 3px 10px #0001}
-h2{font-size:19px;margin:0 0 12px}
-.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.field{background:#b88a55;border-radius:12px;padding:18px 5px;text-align:center;color:white}
-.field button{margin-top:10px}
-button{border:0;border-radius:12px;background:#65a956;color:white;padding:12px;font-size:15px;font-weight:bold}
-button:disabled{opacity:.5}
-.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.action{background:#f0f7ed;color:#315b32;padding:15px 5px}
-footer{text-align:center;color:#71866d;padding:15px;font-size:12px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#5b9c50">
+  <title>Моє село</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#e8f4df;color:#263526;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{background:#5b9c50;color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+    h1{font-size:25px;margin:0}
+    header p{margin:3px 0 0;opacity:.92}
+    .stats{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+    .stat{background:#ffffff24;border:1px solid #ffffff3d;border-radius:12px;padding:7px 11px;font-weight:700}
+    main{padding:14px;max-width:760px;margin:auto}
+    .panel{background:#fff;border-radius:18px;padding:15px;margin-bottom:14px;box-shadow:0 3px 12px #38552b12}
+    h2{font-size:19px;margin:0 0 12px}
+    .muted{color:#718071;font-size:13px}
+    .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .field{background:#f1f7ed;border:1px solid #dcebd4;border-radius:14px;padding:12px;text-align:center;min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+    .emoji{font-size:35px;line-height:1.2}
+    .field strong{font-size:15px}
+    button{border:0;border-radius:11px;background:#5b9c50;color:white;font-weight:700;padding:10px 13px;font-size:14px;cursor:pointer}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    button.secondary{background:#e8f1e4;color:#365b32}
+    button.gold{background:#e5a82d;color:#382800}
+    button.small{padding:8px 10px;font-size:13px}
+    .field button{width:100%;margin-top:3px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .animal-row,.shop-row,.task-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #edf1e9}
+    .animal-row:last-child,.shop-row:last-child,.task-row:last-child{border-bottom:0}
+    .animal-row .emoji,.shop-row .emoji{font-size:30px}
+    .grow{flex:1;min-width:0}
+    .grow strong{display:block}
+    .progress{height:7px;background:#e8eee5;border-radius:10px;overflow:hidden;width:100%;margin-top:6px}
+    .progress span{display:block;height:100%;background:#79b75f;width:0%}
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+    .tabs button{background:#dcebd5;color:#355333;padding:10px 4px;font-size:13px}
+    .tabs button.active{background:#3f813b;color:white}
+    .notice{background:#fff7df;border:1px solid #f1dfaa;border-radius:12px;padding:10px;font-size:13px;color:#6b5420;margin-top:10px}
+    footer{text-align:center;color:#718071;font-size:12px;padding:4px 10px 24px}
+    @media(min-width:560px){.fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  </style>
 </head>
 <body>
 <header>
-<h1>🌻 Моє село</h1>
-<div>Твоє маленьке господарство</div>
-<div class="stats">
-<span>🪙 <b id="coins">100</b></span>
-<span>🌾 <b id="wheat">0</b></span>
-<span>💎 <b id="rubies">5</b></span>
-</div>
+  <h1>🌻 Моє село</h1>
+  <p>Твоє маленьке господарство</p>
+  <div class="stats">
+    <div class="stat">🪙 <span id="coins">195</span></div>
+    <div class="stat">💎 <span id="rubies">5</span></div>
+    <div class="stat">🌾 <span id="wheat">0</span></div>
+    <div class="stat">🥚 <span id="eggs">0</span></div>
+  </div>
 </header>
 <main>
-<section class="panel">
-<h2>🏡 Моє господарство</h2>
-<p>Вітаємо у твоєму селі!</p>
-<div class="fields" id="fields"></div>
-</section>
-<section class="panel">
-<h2>🐔 Твої тварини</h2>
-<div class="actions">
-<div class="action">🐔 Курник<br><b id="chickens">1 курка</b></div>
-<div class="action">🐄 Корівник<br>Скоро відкриється</div>
-</div>
-</section>
-<section class="panel">
-<h2>🏪 Сільський магазин</h2>
-<div class="actions">
-<button onclick="buySeeds()">🌱 Купити насіння (10 🪙)</button>
-<button onclick="sellWheat()">📦 Продати пшеницю</button>
-</div>
-<p id="message">Посади пшеницю та збери врожай!</p>
-</section>
-<section class="panel">
-<h2>🎁 Щоденна нагорода</h2>
-<button onclick="dailyReward()">Забрати 25 🪙</button>
-</section>
+  <div class="panel">
+    <h2>Вітаємо у твоєму селі!</h2>
+    <div class="muted">Розвивай ферму, вирощуй урожай і заробляй монети. Прогрес зберігається на цьому пристрої.</div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" data-tab="farm">🌱 Ферма</button>
+    <button data-tab="animals">🐔 Тварини</button>
+    <button data-tab="market">🛒 Ринок</button>
+    <button data-tab="shop">🏪 Магазин</button>
+  </div>
+
+  <section id="farm" class="tab">
+    <div class="panel">
+      <h2>🌱 Твої поля</h2>
+      <div id="plots" class="fields"></div>
+    </div>
+    <div class="panel">
+      <h2>📦 Комора</h2>
+      <div class="actions">
+        <button class="secondary" onclick="sellAll('wheat')">Продати всю пшеницю</button>
+        <button class="secondary" onclick="sellAll('carrot')">Продати всю моркву</button>
+      </div>
+      <p class="muted">Пшениця: <b id="storeWheat">0</b> · Морква: <b id="storeCarrot">0</b></p>
+    </div>
+  </section>
+
+  <section id="animals" class="tab" hidden>
+    <div class="panel">
+      <h2>🐔 Твої тварини</h2>
+      <div class="animal-row">
+        <div class="emoji">🐔</div>
+        <div class="grow"><strong>Курник · <span id="chickenCount">1</span> курка</strong><span class="muted" id="eggStatus">Курка готує яйце</span></div>
+        <button onclick="collectEggs()">Зібрати</button>
+      </div>
+      <div class="animal-row">
+        <div class="emoji">🐄</div>
+        <div class="grow"><strong>Корівник</strong><span class="muted">Скоро відкриється — потрібен 5 рівень</span></div>
+        <button disabled>Закрито</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="market" class="tab" hidden>
+    <div class="panel">
+      <h2>🛒 Сільський ринок</h2>
+      <div class="shop-row"><div class="emoji">🌾</div><div class="grow"><strong>Пшениця</strong><span class="muted">10 монет за 1 шт.</span></div><button onclick="sellAll('wheat')">Продати все</button></div>
+      <div class="shop-row"><div class="emoji">🥕</div><div class="grow"><strong>Морква</strong><span class="muted">18 монет за 1 шт.</span></div><button onclick="sellAll('carrot')">Продати все</button></div>
+      <div class="shop-row"><div class="emoji">🥚</div><div class="grow"><strong>Яйця</strong><span class="muted">15 монет за 1 шт.</span></div><button onclick="sellAll('eggs')">Продати все</button></div>
+      <div class="notice">Порада: посади насіння, дочекайся врожаю, збери його та продай на ринку.</div>
+    </div>
+  </section>
+
+  <section id="shop" class="tab" hidden>
+    <div class="panel">
+      <h2>🏪 Сільський магазин</h2>
+      <div class="shop-row"><div class="emoji">🌾</div><div class="grow"><strong>Насіння пшениці</strong><span class="muted">Для одного поля · 5 монет</span></div><button onclick="buySeed('wheat')">Купити</button></div>
+      <div class="shop-row"><div class="emoji">🥕</div><div class="grow"><strong>Насіння моркви</strong><span class="muted">Для одного поля · 12 монет</span></div><button onclick="buySeed('carrot')">Купити</button></div>
+      <div class="shop-row"><div class="emoji">🐔</div><div class="grow"><strong>Ще одна курка</strong><span class="muted">Додаткова курка · 120 монет</span></div><button onclick="buyChicken()">Купити</button></div>
+    </div>
+    <div class="panel">
+      <h2>💎 Преміум-магазин</h2>
+      <p class="muted">Рубіни та спеціальні набори плануються для покупки через офіційні платежі Telegram Stars.</p>
+      <button class="gold" onclick="starsInfo()">⭐ Telegram Stars</button>
+      <div class="notice">Платежі Stars ще не підключені. Для справжніх покупок потрібен Telegram-бот і сервер, який створює рахунок через Telegram Bot API. Зараз кнопка нічого не списує.</div>
+    </div>
+  </section>
+  <footer>Моє село · Версія 2 · Дані зберігаються у браузері цього пристрою</footer>
 </main>
-<footer>Моє село • Версія 1.0</footer>
+
 <script>
-const tg=window.Telegram?.WebApp;
-tg?.ready();
-tg?.expand();
-
-let data=JSON.parse(localStorage.getItem("myVillage")||"null")||{
-coins:100,wheat:0,rubies:5,seeds:5,fields:[0,0,0,0],daily:""
+const KEY='moeSeloSave_v2';
+const now=()=>Date.now();
+const defaults={
+  coins:195,rubies:5,wheat:0,carrot:0,eggs:0,chickens:1,
+  plots:[null,null,null,null],
+  eggReadyAt:now()+45000
 };
-
-function save(){
-localStorage.setItem("myVillage",JSON.stringify(data));
-render();
-}
-function render(){
-document.getElementById("coins").textContent=data.coins;
-document.getElementById("wheat").textContent=data.wheat;
-document.getElementById("rubies").textContent=data.rubies;
-document.getElementById("fields").innerHTML=data.fields.map((f,i)=>{
-let label=f===0?"🟫 Порожнє поле":f===1?"🌱 Росте...":"🌾 Готово!";
-let button=f===0?`<button onclick="plant(${i})">Посадити</button>`:
-f===1?`<button disabled>Чекай</button>`:
-`<button onclick="harvest(${i})">Зібрати</button>`;
-return `<div class="field">${label}<br>${button}</div>`;
-}).join("");
-}
-function plant(i){
-if(data.seeds<1){msg("Потрібне насіння!");return}
-if(data.fields[i]!==0)return;
-data.seeds--;
-data.fields[i]=1;
-save();
-msg("Пшеницю посаджено! Зачекай 10 секунд.");
-setTimeout(()=>{
-if(data.fields[i]===1){data.fields[i]=2;save()}
-},10000);
+let state;
+try{state={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){state={...defaults};}
+if(!Array.isArray(state.plots)||state.plots.length!==4)state.plots=[null,null,null,null];
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
+function fmtTime(ms){let s=Math.max(0,Math.ceil(ms/1000));return s>=60?Math.floor(s/60)+' хв '+(s%60)+' с':s+' с';}
+const crops={
+  wheat:{name:'Пшениця',emoji:'🌾',seed:5,price:10,time:30000,amount:3},
+  carrot:{name:'Морква',emoji:'🥕',seed:12,price:18,time:60000,amount:2}
+};
+function plant(i,type){
+  if(state.plots[i])return;
+  if(state.coins<crops[type].seed){alert('Не вистачає монет на насіння.');return;}
+  state.coins-=crops[type].seed;
+  state.plots[i]={type,plantedAt:now(),readyAt:now()+crops[type].time};
+  save();
 }
 function harvest(i){
-if(data.fields[i]!==2)return;
-data.fields[i]=0;
-data.wheat+=5;
-save();
-msg("Чудово! Ти отримав 5 пшениці 🌾");
+  const p=state.plots[i];if(!p||now()<p.readyAt)return;
+  state[p.type]+=crops[p.type].amount;state.plots[i]=null;save();
 }
-function buySeeds(){
-if(data.coins<10){msg("Не вистачає монет!");return}
-data.coins-=10;data.seeds+=5;save();
-msg("Ти купив 5 насінин!");
+function buySeed(type){alert('Насіння купується під час посадки поля. Вибери вільне поле та культуру.');}
+function buyChicken(){
+  if(state.coins<120){alert('Потрібно 120 монет.');return;}
+  state.coins-=120;state.chickens++;save();
 }
-function sellWheat(){
-if(data.wheat<1){msg("Спочатку збери врожай!");return}
-let amount=data.wheat;
-data.wheat=0;data.coins+=amount*4;save();
-msg("Продано "+amount+" пшениці за "+amount*4+" монет!");
+function sellAll(type){
+  const prices={wheat:10,carrot:18,eggs:15};
+  const qty=state[type]||0;if(!qty){alert('Немає товару для продажу.');return;}
+  state.coins+=qty*prices[type];state[type]=0;save();
 }
-function dailyReward(){
-let today=new Date().toDateString();
-if(data.daily===today){msg("Нагороду вже отримано сьогодні!");return}
-data.daily=today;data.coins+=25;save();
-msg("Ти отримав 25 монет! 🎁");
+function collectEggs(){
+  if(now()<state.eggReadyAt){alert('Яйця ще не готові.');return;}
+  const qty=state.chickens;state.eggs+=qty;state.eggReadyAt=now()+60000;save();
 }
-function msg(t){document.getElementById("message").textContent=t}
-render();
+function starsInfo(){
+  const tg=window.Telegram&&Telegram.WebApp;
+  if(tg){tg.showAlert('Покупки за Telegram Stars будуть підключені після налаштування бота та серверної оплати.');}
+  else alert('Покупки за Telegram Stars будуть підключені після налаштування бота та серверної оплати.');
+}
+function render(){
+  document.getElementById('coins').textContent=state.coins;
+  document.getElementById('rubies').textContent=state.rubies;
+  document.getElementById('wheat').textContent=state.wheat;
+  document.getElementById('eggs').textContent=state.eggs;
+  document.getElementById('storeWheat').textContent=state.wheat;
+  document.getElementById('storeCarrot').textContent=state.carrot;
+  document.getElementById('chickenCount').textContent=state.chickens;
+  const left=state.eggReadyAt-now();
+  document.getElementById('eggStatus').textContent=left<=0?'Яйця готові до збору!':'Наступні яйця через '+fmtTime(left);
+  const plots=document.getElementById('plots');plots.innerHTML='';
+  state.plots.forEach((p,i)=>{
+    const el=document.createElement('div');el.className='field';
+    if(!p){
+      el.innerHTML=`<div class="emoji">🟫</div><strong>Порожнє поле</strong><span class="muted">Обери насіння</span><div class="actions"><button class="small" onclick="plant(${i},'wheat')">🌾 5</button><button class="small secondary" onclick="plant(${i},'carrot')">🥕 12</button></div>`;
+    }else{
+      const c=crops[p.type],ready=now()>=p.readyAt,progress=Math.min(100,Math.floor((now()-p.plantedAt)/c.time*100));
+      el.innerHTML='<div class="emoji">'+(ready?c.emoji+'✨':'🌱')+'</div><strong>'+c.name+'</strong><span class="muted">'+(ready?'Урожай готовий!':'Зростає · '+fmtTime(p.readyAt-now()))+'</span><div class="progress"><span style="width:'+progress+'%"></span></div><button '+(ready?'':'disabled')+' onclick="harvest('+i+')">'+(ready?'Зібрати урожай':'Росте…')+'</button>';
+    }
+    plots.appendChild(el);
+  });
+}
+document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!==btn.dataset.tab);
+}));
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+render();setInterval(render,1000);
 </script>
 </body>
 </html>
