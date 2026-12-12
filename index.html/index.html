@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Моє село</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e8f4df;font-family:Arial,sans-serif;color:#29452c}
+header{background:#5b9c50;color:white;padding:22px 16px;border-radius:0 0 25px 25px}
+h1{margin:0;font-size:27px}
+.stats{display:flex;justify-content:space-between;margin-top:15px;font-weight:bold}
+main{padding:15px}
+.panel{background:white;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 3px 10px #0001}
+h2{font-size:19px;margin:0 0 12px}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.field{background:#b88a55;border-radius:12px;padding:18px 5px;text-align:center;color:white}
+.field button{margin-top:10px}
+button{border:0;border-radius:12px;background:#65a956;color:white;padding:12px;font-size:15px;font-weight:bold}
+button:disabled{opacity:.5}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.action{background:#f0f7ed;color:#315b32;padding:15px 5px}
+footer{text-align:center;color:#71866d;padding:15px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌻 Моє село</h1>
+<div>Твоє маленьке господарство</div>
+<div class="stats">
+<span>🪙 <b id="coins">100</b></span>
+<span>🌾 <b id="wheat">0</b></span>
+<span>💎 <b id="rubies">5</b></span>
+</div>
+</header>
+<main>
+<section class="panel">
+<h2>🏡 Моє господарство</h2>
+<p>Вітаємо у твоєму селі!</p>
+<div class="fields" id="fields"></div>
+</section>
+<section class="panel">
+<h2>🐔 Твої тварини</h2>
+<div class="actions">
+<div class="action">🐔 Курник<br><b id="chickens">1 курка</b></div>
+<div class="action">🐄 Корівник<br>Скоро відкриється</div>
+</div>
+</section>
+<section class="panel">
+<h2>🏪 Сільський магазин</h2>
+<div class="actions">
+<button onclick="buySeeds()">🌱 Купити насіння (10 🪙)</button>
+<button onclick="sellWheat()">📦 Продати пшеницю</button>
+</div>
+<p id="message">Посади пшеницю та збери врожай!</p>
+</section>
+<section class="panel">
+<h2>🎁 Щоденна нагорода</h2>
+<button onclick="dailyReward()">Забрати 25 🪙</button>
+</section>
+</main>
+<footer>Моє село • Версія 1.0</footer>
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+let data=JSON.parse(localStorage.getItem("myVillage")||"null")||{
+coins:100,wheat:0,rubies:5,seeds:5,fields:[0,0,0,0],daily:""
+};
+
+function save(){
+localStorage.setItem("myVillage",JSON.stringify(data));
+render();
+}
+function render(){
+document.getElementById("coins").textContent=data.coins;
+document.getElementById("wheat").textContent=data.wheat;
+document.getElementById("rubies").textContent=data.rubies;
+document.getElementById("fields").innerHTML=data.fields.map((f,i)=>{
+let label=f===0?"🟫 Порожнє поле":f===1?"🌱 Росте...":"🌾 Готово!";
+let button=f===0?`<button onclick="plant(${i})">Посадити</button>`:
+f===1?`<button disabled>Чекай</button>`:
+`<button onclick="harvest(${i})">Зібрати</button>`;
+return `<div class="field">${label}<br>${button}</div>`;
+}).join("");
+}
+function plant(i){
+if(data.seeds<1){msg("Потрібне насіння!");return}
+if(data.fields[i]!==0)return;
+data.seeds--;
+data.fields[i]=1;
+save();
+msg("Пшеницю посаджено! Зачекай 10 секунд.");
+setTimeout(()=>{
+if(data.fields[i]===1){data.fields[i]=2;save()}
+},10000);
+}
+function harvest(i){
+if(data.fields[i]!==2)return;
+data.fields[i]=0;
+data.wheat+=5;
+save();
+msg("Чудово! Ти отримав 5 пшениці 🌾");
+}
+function buySeeds(){
+if(data.coins<10){msg("Не вистачає монет!");return}
+data.coins-=10;data.seeds+=5;save();
+msg("Ти купив 5 насінин!");
+}
+function sellWheat(){
+if(data.wheat<1){msg("Спочатку збери врожай!");return}
+let amount=data.wheat;
+data.wheat=0;data.coins+=amount*4;save();
+msg("Продано "+amount+" пшениці за "+amount*4+" монет!");
+}
+function dailyReward(){
+let today=new Date().toDateString();
+if(data.daily===today){msg("Нагороду вже отримано сьогодні!");return}
+data.daily=today;data.coins+=25;save();
+msg("Ти отримав 25 монет! 🎁");
+}
+function msg(t){document.getElementById("message").textContent=t}
+render();
+</script>
+</body>
+</html>
